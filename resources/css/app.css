@@ -1,0 +1,199 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* DataTables main container */
+#projectTasksTable_wrapper {
+    padding: 24px;
+    color: #374151;
+    font-size: 14px;
+}
+
+/* Search and page length controls */
+#projectTasksTable_wrapper .dt-search,
+#projectTasksTable_wrapper .dt-length {
+    margin-bottom: 20px;
+}
+
+#projectTasksTable_wrapper .dt-search label,
+#projectTasksTable_wrapper .dt-length label {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+/* Search input */
+#projectTasksTable_wrapper .dt-search input {
+    margin-left: 8px;
+    padding: 9px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#projectTasksTable_wrapper .dt-search input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* Page length select */
+#projectTasksTable_wrapper .dt-length select {
+    margin: 0 6px;
+    padding: 8px 28px 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: white;
+    outline: none;
+}
+
+/* Table header */
+#projectTasksTable thead th {
+    background-color: #f9fafb;
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Table cells */
+#projectTasksTable tbody td {
+    padding: 18px 20px;
+    border-bottom: 1px solid #f3f4f6;
+    vertical-align: middle;
+}
+
+/* Table row hover */
+#projectTasksTable tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* Bottom information and pagination */
+#projectTasksTable_wrapper .dt-info {
+    color: #6b7280;
+    font-size: 13px;
+    padding-top: 10px;
+}
+
+/* Pagination container */
+#projectTasksTable_wrapper .dt-paging {
+    padding-top: 10px;
+}
+
+/* Pagination buttons */
+#projectTasksTable_wrapper .dt-paging .dt-paging-button {
+    border: 1px solid #e5e7eb !important;
+    border-radius: 7px !important;
+    padding: 7px 12px !important;
+    margin: 0 3px !important;
+    color: #4b5563 !important;
+    background: white !important;
+    transition: all 0.2s ease;
+}
+
+/* Pagination hover */
+#projectTasksTable_wrapper .dt-paging .dt-paging-button:hover {
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+    color: #4338ca !important;
+}
+
+/* Active pagination button */
+#projectTasksTable_wrapper .dt-paging .dt-paging-button.current {
+    background: #4f46e5 !important;
+    border-color: #4f46e5 !important;
+    color: white !important;
+}
+
+/* Disabled pagination buttons */
+#projectTasksTable_wrapper .dt-paging .dt-paging-button.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Arrange DataTables controls in one horizontal row */
+#projectTasksTable_wrapper .dt-layout-row:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+/* Keep the page length and search controls aligned */
+#projectTasksTable_wrapper .dt-length,
+#projectTasksTable_wrapper .dt-search {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* Align the labels and their inputs */
+#projectTasksTable_wrapper .dt-length label,
+#projectTasksTable_wrapper .dt-search label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+/* Style the search input */
+#projectTasksTable_wrapper .dt-search input {
+    margin-left: 0;
+}
+
+/* Keep controls usable on smaller screens */
+@media (max-width: 768px) {
+    #projectTasksTable_wrapper .dt-layout-row:first-child {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #projectTasksTable_wrapper .dt-length,
+    #projectTasksTable_wrapper .dt-search {
+        justify-content: space-between;
+    }
+}
+
+/* Align the three task-table controls on the same row. */
+#taskTableControls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Keep DataTables controls aligned horizontally. */
+#taskTableControls .dt-length,
+#taskTableControls .dt-search {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* Align labels and their corresponding inputs. */
+#taskTableControls .dt-length label,
+#taskTableControls .dt-search label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* Keep the controls compact and consistent. */
+#taskTableControls select,
+#taskTableControls input {
+    margin: 0;
+}
+
+/* Stack controls on smaller screens. */
+@media (max-width: 1023px) {
+    #taskTableControls {
+        align-items: flex-start;
+    }
+}

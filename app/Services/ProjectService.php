@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Services;
+
+use App\Repositories\Contracts\ProjectRepositoryInterface;
+use App\Models\Project;
+
+
+class ProjectService
+{
+    public function __construct(
+        private ProjectRepositoryInterface $projectRepository
+    ) {}
+
+    /**
+     * Retrieve the authenticated user's projects with task statistics.
+     *
+     * @param int $userId The ID of the authenticated user.
+     * @param int $perPage The number of projects to display per page (default: 10).
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator Paginated collection of projects.
+     */
+    public function getUserProjects(int $userId, int $perPage = 10)
+    {
+        return $this->projectRepository->getUserProjects(
+            $userId,
+            $perPage
+        );
+    }
+
+     /**
+     * Retrieve a project with its related data and task statistics.
+     *
+     * @param Project $project The project resolved through route model binding.
+     * @return Project The project with its owner, tasks, assignees and tags.
+     */
+
+    public function getProjectDetails(Project $project): Project
+    {
+         // Delegate project details retrieval to the repository.
+         return $this->projectRepository->getProjectDetails($project);
+    }
+
+    /**
+    * Create a new project for the authenticated user.
+    *
+    * @param int $userId The ID of the authenticated user.
+    * @param array $data The validated project data.
+    * @return Project The newly created project.
+    */
+    public function createProject(int $userId, array $data): Project
+    {
+       // Associate the project with its authenticated owner.
+       $data['user_id'] = $userId;
+
+       // Delegate project creation to the repository.
+       return $this->projectRepository->create($data);
+   }
+
+   /**
+   * Update an existing project.
+   */
+   public function updateProject(Project $project, array $data): bool
+  {
+       // Delegate the update operation to the repository.
+       return $this->projectRepository->update($project, $data);
+  }
+
+   /**
+    * Delete an existing project.
+    */
+   public function deleteProject(Project $project): bool
+  {
+    // Delegate the deletion operation to the repository.
+     return $this->projectRepository->delete($project);
+  }
+
+
+
+}
