@@ -10,7 +10,8 @@ use App\Models\Task;
 use App\Http\Requests\TaskUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\TaskStatusUpdateRequest;
-
+use App\Http\Requests\MyTasksFilterRequest;
+use Illuminate\Support\Collection;
 
 class TaskController extends Controller
 {
@@ -146,17 +147,54 @@ class TaskController extends Controller
         ->with('success', 'Task deleted successfully.');
 }
 /**
- * Display all tasks assigned to the authenticated user.
+ * Display tasks assigned to the authenticated user, grouped by project.
+ *
+ * @param MyTasksFilterRequest $request The validated filter request.
+ * @return View The user's tasks view.
  */
-public function myTasks(): View
+/**
+ * Display tasks assigned to the authenticated user, grouped by project.
+ *
+ * @param MyTasksFilterRequest $request The validated filter request.
+ * @return View The user's tasks view.
+ */
+/**
+ * Display tasks assigned to the authenticated user, grouped by project.
+ *
+ * @param MyTasksFilterRequest $request The validated filter request.
+ * @return View The user's tasks view.
+ */
+public function myTasks(MyTasksFilterRequest $request): View
 {
-    // Retrieve tasks assigned to the authenticated user.
-    $tasks = $this->taskService->getAssignedTasks(
-        auth()->id()
-    );
+    // Retrieve the validated global filter values.
+    $filters = $request->validated();
+
+    // Retrieve all project IDs containing tasks assigned to the user.
+    $projectIds = $this->taskService->getAssignedProjectIds(auth()->id());
+
+    // Initialize the collection of grouped tasks.
+    $groupedTasks = collect();
+
+    // Retrieve filtered and paginated tasks for each project.
+    foreach ($projectIds as $projectId) {
+
+        // Apply the same global filters to tasks in each project.
+        $tasks = $this->taskService->getAssignedTasks(
+            auth()->id(),
+            (int) $projectId,
+            $filters['status'] ?? null,
+            $filters['priority'] ?? null,
+            $filters['search'] ?? null,
+            10,
+            'page_' . $projectId
+        );
+
+        // Store the paginated tasks under their project ID.
+        $groupedTasks->put($projectId, $tasks);
+    }
 
     // Display the user's tasks grouped by project.
-    return view('tasks.my-tasks', compact('tasks'));
+    return view('tasks.my-tasks', compact('groupedTasks'));
 }
 
 /**

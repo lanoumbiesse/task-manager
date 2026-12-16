@@ -53,6 +53,32 @@ class EloquentProjectRepository implements ProjectRepositoryInterface
         },
       ]);
     }
+
+    /**
+    * Retrieve a project's tasks filtered by status and paginated.
+    *
+    * @param Project $project The project whose tasks are being retrieved.
+    * @param string|null $status The optional task status filter.
+    * @param int $perPage The number of tasks per page.
+    * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    */
+    public function getProjectTasks(
+        Project $project,
+        ?string $status = null,
+        int $perPage = 10
+    ) {
+       // Start the query from the current project's tasks relationship.
+         $query = $project->tasks()
+             ->with(['assignee', 'tags']);
+
+        // Apply the status filter only when a status has been selected.
+         if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        // Retrieve only the requested page of tasks from the database.
+        return $query->latest()->paginate($perPage);
+    }
     /**
     * Create a new project.
     * @param array $data The validated project data.

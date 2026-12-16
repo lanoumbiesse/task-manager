@@ -39,6 +39,26 @@ class ProjectService
          // Delegate project details retrieval to the repository.
          return $this->projectRepository->getProjectDetails($project);
     }
+    /**
+    * Retrieve a project's tasks filtered by status and paginated.
+    *
+    * @param Project $project The project whose tasks are being retrieved.
+    * @param string|null $status The optional task status filter.
+    * @param int $perPage The number of tasks per page.
+    * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+    */
+    public function getProjectTasks(
+        Project $project,
+        ?string $status = null,
+        int $perPage = 10
+    ) {
+    // Delegate task retrieval and filtering to the repository.
+    return $this->projectRepository->getProjectTasks(
+        $project,
+        $status,
+        $perPage
+    );
+}
 
     /**
     * Create a new project for the authenticated user.

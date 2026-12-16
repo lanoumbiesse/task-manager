@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Http\Requests\ProjectStoreRequest;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\ProjectUpdateRequest;
+use App\Http\Requests\ProjectTaskFilterRequest;
 
 
 class ProjectController extends Controller
@@ -72,22 +73,33 @@ class ProjectController extends Controller
         ->with('success', 'Project created successfully.');
    }
 
-    /**
-     * Display the details of a specific project.
-     *
-     * @param Project $project The project resolved through route model binding.
-     * @return View The project details view.
-     */
-    public function show(Project $project): View
-    {
-        // Verify that the authenticated user owns this project.
-        $this->authorize('view', $project);
 
-        // Retrieve the project and its related data through the service.
+   /**
+   * Display the details of a specific project and its tasks.
+   *
+   * @param ProjectTaskFilterRequest $request The validated filter request.
+   * @param Project $project The project resolved through route model binding.
+   * @return View The project details view.
+   */
+   public function show(
+        ProjectTaskFilterRequest $request,
+        Project $project
+    ): View {
+
+         // Retrieve the project details through the service layer.
         $project = $this->projectService->getProjectDetails($project);
 
-        // Display the project details.
-         return view('projects.show', compact('project'));
+        // Retrieve the validated status filter.
+        $status = $request->validated('status');
+
+       // Retrieve the project's tasks using backend filtering and pagination.
+        $tasks = $this->projectService->getProjectTasks(
+            $project,
+            $status
+        );
+
+        // Pass the project, tasks and selected filter to the Blade view.
+        return view('projects.show', compact('project', 'tasks', 'status'));
     }
 
    /**

@@ -28,29 +28,26 @@
     {{-- Main page content --}}
     <div class="py-10">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            {{-- Display an animated success notification after project creation or update --}}
+
+            {{-- Display success notification --}}
             @if (session('success'))
                 <style>
-                    /* Bring the notification into view with a smooth entrance. */
                     @keyframes success-toast-enter {
                         from { opacity: 0; transform: translateX(40px) scale(0.96); }
                         to   { opacity: 1; transform: translateX(0) scale(1); }
                     }
 
-                    /* Give the confirmation icon a short pop animation. */
                     @keyframes success-icon-pop {
                         0%   { transform: scale(0.5); }
                         70%  { transform: scale(1.15); }
                         100% { transform: scale(1); }
                     }
 
-                    /* The progress bar indicates the initial 8-second display time. */
                     @keyframes success-progress {
                         from { width: 100%; }
                         to   { width: 0%; }
                     }
 
-                    /* After 8 seconds, slowly fade and slide the notification away over 8 seconds. */
                     @keyframes success-toast-exit {
                         from { opacity: 1; transform: translateX(0) scale(1); }
                         to   { opacity: 0; transform: translateX(40px) scale(0.96); }
@@ -89,8 +86,9 @@
                             </div>
 
                             <div>
-
-                                <p class="mt-1 text-sm text-green-700">{{ session('success') }}</p>
+                                <p class="mt-1 text-sm text-green-700">
+                                    {{ session('success') }}
+                                </p>
                             </div>
                         </div>
 
@@ -104,27 +102,28 @@
                         </button>
                     </div>
 
-                    {{-- Visual countdown for the 8-second fully visible period. --}}
+                    {{-- Visual countdown --}}
                     <div class="h-1.5 w-full bg-green-100">
                         <div class="success-progress h-full bg-green-500"></div>
                     </div>
                 </div>
 
                 <script>
-                    // Keep the notification fully visible for 8 seconds.
+                    // Keep the notification visible for 8 seconds.
                     setTimeout(() => {
                         const alert = document.getElementById('success-alert');
 
                         if (alert) {
-                            // Start the 8-second animated exit after the display period.
+                            // Start the exit animation.
                             alert.classList.add('is-leaving');
 
-                            // Remove the notification when its exit animation finishes.
+                            // Remove the notification after the animation.
                             setTimeout(() => alert.remove(), 8000);
                         }
                     }, 8000);
                 </script>
             @endif
+
             {{-- Project overview card --}}
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
 
@@ -155,6 +154,7 @@
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">
                                     Project Owner
                                 </p>
+
                                 <p class="mt-1 text-sm font-medium text-gray-800">
                                     {{ $project->owner->name }}
                                 </p>
@@ -164,6 +164,7 @@
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">
                                     Deadline
                                 </p>
+
                                 <p class="mt-1 text-sm font-medium text-gray-800">
                                     {{ $project->deadline?->format('d M Y') ?? 'No deadline' }}
                                 </p>
@@ -173,6 +174,7 @@
                                 <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">
                                     Created On
                                 </p>
+
                                 <p class="mt-1 text-sm font-medium text-gray-800">
                                     {{ $project->created_at->format('d M Y') }}
                                 </p>
@@ -274,7 +276,7 @@
 
                     <div class="flex items-center gap-3">
 
-                        {{-- Number of tasks --}}
+                        {{-- Total number of tasks --}}
                         <span class="px-3 py-2 rounded-full bg-indigo-50
                                      text-indigo-700 text-sm font-semibold">
                             {{ $project->tasks_count }} Tasks
@@ -292,14 +294,12 @@
 
                 </div>
 
-                {{-- Unified controls row --}}
-                <div id="taskTableControls"
-                     class="px-6 py-5 bg-gray-50 border-b border-gray-200
-                            flex flex-col lg:flex-row lg:items-center
-                            lg:justify-between gap-4">
+                {{-- Backend status filter --}}
+                <div class="px-6 py-5 bg-gray-50 border-b border-gray-200">
 
-                    {{-- Status filter --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <form method="GET"
+                          action="{{ route('projects.show', $project) }}"
+                          class="flex flex-col sm:flex-row sm:items-center gap-3">
 
                         <label for="taskStatusFilter"
                                class="text-sm font-semibold text-gray-700 whitespace-nowrap">
@@ -307,25 +307,38 @@
                         </label>
 
                         <select id="taskStatusFilter"
+                                name="status"
+                                onchange="this.form.submit()"
                                 class="rounded-lg border-gray-300 text-sm
                                        focus:border-indigo-500 focus:ring-indigo-500">
 
                             <option value="">All Statuses</option>
-                            <option value="To Do">To Do</option>
-                            <option value="In Progress">In Progress</option>
-                            <option value="Done">Done</option>
+
+                            <option value="todo"
+                                {{ $status === 'todo' ? 'selected' : '' }}>
+                                To Do
+                            </option>
+
+                            <option value="in_progress"
+                                {{ $status === 'in_progress' ? 'selected' : '' }}>
+                                In Progress
+                            </option>
+
+                            <option value="done"
+                                {{ $status === 'done' ? 'selected' : '' }}>
+                                Done
+                            </option>
 
                         </select>
 
-                    </div>
+                    </form>
 
-                    {{-- DataTables search and page-length controls will be moved here --}}
                 </div>
 
                 {{-- Tasks table --}}
                 <div class="overflow-x-auto">
 
-                    <table id="projectTasksTable" class="min-w-full divide-y divide-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
 
                         <thead class="bg-gray-100">
                             <tr>
@@ -363,7 +376,8 @@
 
                         <tbody class="bg-white divide-y divide-gray-100">
 
-                            @forelse ($project->tasks as $task)
+                            {{-- Iterate over the backend-paginated tasks --}}
+                            @forelse ($tasks as $task)
 
                                 <tr class="hover:bg-gray-50 transition">
 
@@ -464,7 +478,7 @@
 
                                         <div class="flex items-center justify-center gap-2">
 
-                                            {{-- View task details (to be implemented later) --}}
+                                            {{-- View task details --}}
                                             <a href="{{ route('projects.tasks.show', [$project, $task]) }}"
                                                class="inline-flex items-center px-3 py-2
                                                       bg-blue-50 text-blue-600 text-xs font-semibold
@@ -473,7 +487,7 @@
                                                 Show
                                             </a>
 
-                                            {{-- Edit task (to be implemented later) --}}
+                                            {{-- Edit task --}}
                                             <a href="{{ route('projects.tasks.edit', [$project, $task]) }}"
                                                class="inline-flex items-center px-3 py-2
                                                       bg-amber-50 text-amber-600 text-xs font-semibold
@@ -482,21 +496,20 @@
                                                 Edit
                                             </a>
 
-                                            {{-- Delete task (to be implemented later) --}}
-                                           {{-- Delete task --}}
-                                        <form action="{{ route('projects.tasks.destroy', [$project, $task]) }}"
-                                            method="POST"
-                                            class="inline"
-                                            onsubmit="return confirm('Are you sure you want to delete this task?');">
+                                            {{-- Delete task --}}
+                                            <form action="{{ route('projects.tasks.destroy', [$project, $task]) }}"
+                                                  method="POST"
+                                                  class="inline"
+                                                  onsubmit="return confirm('Are you sure you want to delete this task?');">
 
-                                           @csrf
-                                           @method('DELETE')
+                                                @csrf
+                                                @method('DELETE')
 
-                                            <button type="submit"
-                                                class="text-red-600 hover:text-red-800 font-semibold">
-                                                 Delete
-                                            </button>
-                                        </form>
+                                                <button type="submit"
+                                                        class="text-red-600 hover:text-red-800 font-semibold">
+                                                    Delete
+                                                </button>
+                                            </form>
 
                                         </div>
 
@@ -528,100 +541,14 @@
 
                 </div>
 
+                {{-- Backend pagination --}}
+                <div class="px-6 py-4 border-t border-gray-200">
+                    {{ $tasks->appends(request()->query())->links() }}
+                </div>
+
             </div>
 
         </div>
     </div>
-
-    {{-- DataTables initialization --}}
-    @if ($project->tasks->isNotEmpty())
-
-        @push('scripts')
-
-            <script>
-                document.addEventListener('DOMContentLoaded', function () {
-
-                    // Get the tasks table.
-                    const tableElement = document.querySelector('#projectTasksTable');
-
-                    // Prevent DataTables from being initialized more than once.
-                    if (DataTable.isDataTable(tableElement)) {
-                        return;
-                    }
-
-                    // Initialize DataTables with its default search and page-length controls.
-                    const table = new DataTable(tableElement, {
-                        pageLength: 10,
-                        ordering: true,
-                        searching: true,
-
-                        language: {
-                            search: "Search tasks:",
-                            lengthMenu: "Show _MENU_ tasks",
-                            info: "Showing _START_ to _END_ of _TOTAL_ tasks",
-                            emptyTable: "No tasks available",
-                            zeroRecords: "No matching tasks found",
-                            paginate: {
-                                previous: "Previous",
-                                next: "Next"
-                            }
-                        }
-                    });
-
-                    // Get the unified controls container.
-                    const controlsContainer = document.getElementById('taskTableControls');
-
-                    // Get the DataTables search and page-length controls.
-                    const lengthControl = document.querySelector(
-                        '#projectTasksTable_wrapper .dt-length'
-                    );
-
-                    const searchControl = document.querySelector(
-                        '#projectTasksTable_wrapper .dt-search'
-                    );
-
-                    // Create a flex container for the two DataTables controls.
-                    const dataTableControls = document.createElement('div');
-
-                    dataTableControls.className =
-                        'flex flex-col sm:flex-row sm:items-center gap-4';
-
-                    // Move the page-length control into the unified controls row.
-                    if (lengthControl) {
-                        dataTableControls.appendChild(lengthControl);
-                    }
-
-                    // Move the search control into the unified controls row.
-                    if (searchControl) {
-                        dataTableControls.appendChild(searchControl);
-                    }
-
-                    // Add both controls beside the status filter.
-                    controlsContainer.appendChild(dataTableControls);
-
-                    // Remove the now-empty DataTables top controls row.
-                    const topLayoutRow = document.querySelector(
-                        '#projectTasksTable_wrapper > .dt-layout-row:first-child'
-                    );
-
-                    if (topLayoutRow && !topLayoutRow.textContent.trim()) {
-                        topLayoutRow.remove();
-                    }
-
-                    // Filter tasks according to the selected status.
-                    document.getElementById('taskStatusFilter')
-                        .addEventListener('change', function () {
-
-                            // Status is the second table column (index 1).
-                            table.column(1).search(this.value).draw();
-
-                        });
-
-                });
-            </script>
-
-        @endpush
-
-    @endif
 
 </x-app-layout>

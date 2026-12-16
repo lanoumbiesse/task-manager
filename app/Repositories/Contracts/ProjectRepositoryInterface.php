@@ -23,4 +23,11 @@ interface ProjectRepositoryInterface
 
     // Delete an existing project.
     public function delete(Project $project);
+
+    // Retrieve a project's tasks filtered by status and paginated.
+    public function getProjectTasks(
+    Project $project,
+    ?string $status = null,
+    int $perPage = 10
+);
 }

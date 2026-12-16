@@ -7,7 +7,8 @@ use App\Models\Task;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\TagRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class TaskService
 {
@@ -87,14 +88,50 @@ class TaskService
     return $this->taskRepository->delete($task);
    }
 
-   /**
-   * Retrieve all tasks assigned to a specific user.
-   */
-   public function getAssignedTasks(int $userId): Collection
-  {
-    // Delegate task retrieval to the repository.
-    return $this->taskRepository->getAssignedTasks($userId);
-  }
+
+  /**
+ * Retrieve tasks assigned to a user with optional filters and pagination.
+ *
+ * @param int $userId The ID of the authenticated user.
+ * @param string|null $status Optional task status filter.
+ * @param string|null $priority Optional task priority filter.
+ * @param string|null $search Optional task title search.
+ * @param int $perPage Number of tasks per page.
+ * @return LengthAwarePaginator
+ */
+public function getAssignedTasks(
+    int $userId,
+     ?int $projectId = null,
+    ?string $status = null,
+    ?string $priority = null,
+    ?string $search = null,
+    int $perPage = 10,
+     string $pageName = 'page'
+): LengthAwarePaginator {
+
+    // Delegate task retrieval and filtering to the repository.
+    return $this->taskRepository->getAssignedTasks(
+        $userId,
+        $projectId,
+        $status,
+        $priority,
+        $search,
+        $perPage,
+        $pageName
+    );
+}
+
+/**
+ * Retrieve the IDs of projects containing tasks assigned to a user.
+ *
+ * @param int $userId The ID of the authenticated user.
+ * @return Collection
+ */
+public function getAssignedProjectIds(int $userId): Collection
+{
+    // Delegate project ID retrieval to the repository.
+    return $this->taskRepository->getAssignedProjectIds($userId);
+}
 
   /**
  * Update the status of an assigned task.

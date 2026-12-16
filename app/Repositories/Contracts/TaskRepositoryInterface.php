@@ -2,7 +2,9 @@
 
 namespace App\Repositories\Contracts;
 use App\Models\Task;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 
 interface TaskRepositoryInterface
 {   // Count the total number of tasks assigned to a specific user.
@@ -26,14 +28,37 @@ interface TaskRepositoryInterface
    */
     public function delete(Task $task): bool;
 
-    /**
-    * Retrieve all tasks assigned to a specific user.
-   */
-   public function getAssignedTasks(int $userId): Collection;
+  /**
+  * Retrieve tasks assigned to a user with optional filters and pagination.
+  *
+  * @param int $userId The ID of the authenticated user.
+  * @param string|null $status Optional task status filter.
+  * @param string|null $priority Optional task priority filter.
+  * @param string|null $search Optional task title search.
+  * @param int $perPage Number of tasks per page.
+  * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+  */
+ public function getAssignedTasks(
+    int $userId,
+    ?int $projectId = null,
+    ?string $status = null,
+    ?string $priority = null,
+    ?string $search = null,
+    int $perPage = 10,
+    string $pageName = 'page'
+ ):LengthAwarePaginator;
 
    /**
    * Update only the status of a task.
    */
 public function updateStatus(Task $task, string $status): bool;
+
+/**
+ * Retrieve the IDs of projects containing tasks assigned to a user.
+ *
+ * @param int $userId The ID of the authenticated user.
+ * @return Collection
+ */
+public function getAssignedProjectIds(int $userId): Collection;
 
 }
