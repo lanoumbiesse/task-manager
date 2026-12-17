@@ -12,9 +12,18 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Services\UserService;
+use App\Http\Requests\RegisterUserRequest;
+
 
 class RegisteredUserController extends Controller
 {
+     /**
+     * Inject the user service.
+     */
+    public function __construct(
+        protected UserService $userService
+    ) {}
     /**
      * Display the registration view.
      */
@@ -28,26 +37,21 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(RegisterUserRequest $request): RedirectResponse
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'unique:'.User::class ],
-            'phone' => ['nullable', 'regex:/^05[0-9]{8}$/'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults(), 'min:8'],
-        ]);
+            // Retrieve only validated registration data.
+        $data = $request->validated();
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'password' => Hash::make($request->password),
-        ]);
+        // Create the user through the service layer.
+        $user = $this->userService->register($data);
 
+        // Dispatch the registration event.
         event(new Registered($user));
 
+        // Log in the newly registered user.
         Auth::login($user);
 
+        // Redirect the user to the dashboard.
         return redirect(route('dashboard', [], false));
     }
 }

@@ -18,4 +18,13 @@ class EloquentUserRepository implements UserRepositoryInterface
             ->orderBy('name')
             ->get();
     }
+
+       /**
+     * Create a new user in the database.
+     */
+    public function create(array $data): User
+    {
+        // Persist the user data and return the created user.
+        return User::create($data);
+    }
 }
