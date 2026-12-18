@@ -28,7 +28,7 @@ class RegisterUserRequest extends FormRequest
             'email' => ['required', 'email', 'unique:users,email'],
 
             // Validate the UAE mobile phone number when provided.
-            'phone' => ['nullable', 'regex:/^05[0-9]{8}$/'],
+            'phone' => ['nullable', 'string','regex:/^05[0-9]{8}$/','unique:users,phone','max:10','min:10'],
 
             // Validate the password and its confirmation.
             'password' => [
