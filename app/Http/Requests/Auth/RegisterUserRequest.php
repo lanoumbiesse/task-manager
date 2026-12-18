@@ -28,7 +28,7 @@ class RegisterUserRequest extends FormRequest
             'email' => ['required', 'email', 'unique:users,email'],
 
             // Validate the UAE mobile phone number when provided.
-            'phone' => ['nullable', 'string','regex:/^05[0-9]{8}$/','unique:users,phone','max:10','min:10'],
+            'phone' => ['nullable', 'string','regex:/^05[0-9]{8}$/','unique:users,phone'],
 
             // Validate the password and its confirmation.
             'password' => [
@@ -57,7 +57,8 @@ class RegisterUserRequest extends FormRequest
             'email.unique' => 'This email address is already registered. Please use another one.',
 
             // Phone validation messages.
-            'phone.regex' => 'Please enter a valid UAE mobile number starting with 05 (e.g. 0501234567).',
+            'phone.regex' => 'Please enter a valid UAE mobile number with 10 digits starting with 05 (e.g. 0501234567).',
+            'phone.unique' => 'This phone number is already registered. Please use another one.',
 
             // Password validation messages.
             'password.required' => 'Please enter a password.',
