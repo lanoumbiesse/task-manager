@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use App\Repositories\Contracts\TagRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -19,6 +20,25 @@ class TaskService
     ) {}
 
 
+    /**
+     * Count the total number of tasks assigned to a specific user.
+     *
+     * @param User $user The authenticated user.
+     * @return int The total number of tasks assigned to the user.
+     */
+    public function countAssignedTasks(User $user): int
+    {
+        return $this->taskRepository->countAssignedTasks($user);
+    }
+     /**
+     * Count the number of open tasks assigned to a specific user.
+     *     * @param User $user The authenticated user.
+     * @return int The number of open tasks assigned to the user.
+     */
+    public function countOpenAssignedTasks(User $user): int
+    {
+        return $this->taskRepository->countOpenAssignedTasks($user);
+    }
     /**
      * Create a new task for a project.
      */

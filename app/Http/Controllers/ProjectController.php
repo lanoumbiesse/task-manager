@@ -6,6 +6,7 @@ use Illuminate\View\View;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use App\Models\Project;
+use App\Models\User;
 use App\Http\Requests\ProjectStoreRequest;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\ProjectUpdateRequest;
@@ -30,13 +31,12 @@ class ProjectController extends Controller
      * @param Request $request The current HTTP request.
      * @return View The projects listing view.
      */
-    public function index(Request $request):View
+    public function index():View
     {
-         // Retrieve the authenticated user's ID.
-        $userId = $request->user()->id;
 
+       $user = auth()->user();
         // Retrieve the user's projects through the service.
-        $projects = $this->projectService->getUserProjects($userId);
+        $projects = $this->projectService->getUserProjects($user);
 
         // Pass the projects collection to the Blade view.
         return view('projects.index', compact('projects'));
@@ -85,12 +85,11 @@ class ProjectController extends Controller
         ProjectTaskFilterRequest $request,
         Project $project
     ): View {
+             // Retrieve the validated status filter.
+             $status = $request->validated('status');
 
          // Retrieve the project details through the service layer.
         $project = $this->projectService->getProjectDetails($project);
-
-        // Retrieve the validated status filter.
-        $status = $request->validated('status');
 
        // Retrieve the project's tasks using backend filtering and pagination.
         $tasks = $this->projectService->getProjectTasks(

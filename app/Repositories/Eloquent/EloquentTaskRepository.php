@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Task;
+use App\Models\User;
 use App\Repositories\Contracts\TaskRepositoryInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -13,17 +14,17 @@ class EloquentTaskRepository implements TaskRepositoryInterface
     /**
      * Count the total number of tasks assigned to a specific user.
      */
-    public function countAssignedTasks(int $userId): int
+    public function countAssignedTasks(User $user): int
     {
-        return Task::where('assigned_to', $userId)->count();
+        return $user->assignedTasks()->count();
     }
 
     /**
      * Count the number of open tasks assigned to a specific user.
      */
-    public function countOpenAssignedTasks(int $userId): int
+     public function countOpenAssignedTasks(User $user): int
     {
-        return Task::where('assigned_to', $userId)
+        return $user->assignedTasks()
             ->where('status', '!=', 'done')
             ->count();
     }

@@ -3,6 +3,8 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Project;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use App\Repositories\Contracts\ProjectRepositoryInterface;
 
 class EloquentProjectRepository implements ProjectRepositoryInterface
@@ -11,9 +13,11 @@ class EloquentProjectRepository implements ProjectRepositoryInterface
      * Count the total number of projects for a specific user.
      */
 {
-    public function countUserProjects(int $userId): int
+    public function countUserProjects(User $user): int
     {
-        return Project::where('user_id', $userId)->count();
+       // dd($user->projects()->count());
+
+        return $user->projects()->count();
     }
     /**
      * Retrieve the authenticated user's projects with task statistics.
@@ -21,18 +25,18 @@ class EloquentProjectRepository implements ProjectRepositoryInterface
      * @param int $perPage The number of projects to display per page (default: 10).
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator Paginated collection of projects.
      */
-       public function getUserProjects(int $userId, int $perPage = 10)
+       public function getUserProjects(User $user, int $perPage = 10)
     {
-        return Project::query()
-            ->where('user_id', $userId)
-            ->withCount([
-                'tasks',
-                'tasks as completed_tasks_count' => function ($query) {
-                    $query->where('status', 'done');
-                },
-            ])
-            ->latest()
-            ->paginate($perPage);
+
+    return $user->projects()
+        ->withCount([
+            'tasks',
+            'tasks as completed_tasks_count' => function ($query) {
+                $query->where('status', 'done');
+            },
+        ])
+        ->latest()
+        ->paginate($perPage);
     }
     /**
      * Retrieve a project with its related data and task statistics.
@@ -44,8 +48,7 @@ class EloquentProjectRepository implements ProjectRepositoryInterface
    {
       return $project->load([
           'owner',
-          'tasks.assignee',
-          'tasks.tags',
+
         ])->loadCount([
           'tasks',
           'tasks as completed_tasks_count' => function ($query) {

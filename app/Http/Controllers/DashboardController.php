@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\DashboardService;
 use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -12,10 +13,11 @@ class DashboardController extends Controller
         private DashboardService $dashboardService
     ) {}
 
-    public function index(Request $request): View
+    public function index(): View
     {
+        $user = auth()->user();
         $statistics = $this->dashboardService->getStatistics(
-            $request->user()->id
+            $user
         );
 
         return view('dashboard.index', compact('statistics'));

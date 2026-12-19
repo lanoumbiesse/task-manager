@@ -2,15 +2,16 @@
 
 namespace App\Repositories\Contracts;
 use App\Models\Project;
+use App\Models\User;
 
 interface ProjectRepositoryInterface
 {
 
     // Count the total number of projects for a specific user.
-    public function countUserProjects(int $userId): int;
+    public function countUserProjects(User $user): int;
 
     // Retrieve the authenticated user's projects with task statistics.
-    public function getUserProjects(int $userId, int $perPage = 10);
+    public function getUserProjects(User $user, int $perPage = 10);
 
     // Retrieve a project with its related data and task statistics.
     public function getProjectDetails(Project $project);

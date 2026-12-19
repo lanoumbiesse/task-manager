@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Services;
+use App\Models\User;
 
 use App\Repositories\Contracts\ProjectRepositoryInterface;
 use App\Models\Project;
@@ -13,16 +14,30 @@ class ProjectService
     ) {}
 
     /**
+     * Count the total number of projects for a specific user.
+     *
+     * @param User $user The authenticated user.
+     * @return int The total number of projects for the user.
+     */
+    public function countUserProjects(User $user): int
+    {
+        return $this->projectRepository->countUserProjects($user);
+    }
+
+    /**
      * Retrieve the authenticated user's projects with task statistics.
      *
      * @param int $userId The ID of the authenticated user.
      * @param int $perPage The number of projects to display per page (default: 10).
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator Paginated collection of projects.
      */
-    public function getUserProjects(int $userId, int $perPage = 10)
+
+
+    public function getUserProjects(User $user, int $perPage = 10)
     {
+
         return $this->projectRepository->getUserProjects(
-            $userId,
+            $user,
             $perPage
         );
     }

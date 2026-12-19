@@ -2,16 +2,17 @@
 
 namespace App\Repositories\Contracts;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 
 interface TaskRepositoryInterface
 {   // Count the total number of tasks assigned to a specific user.
-    public function countAssignedTasks(int $userId): int;
+    public function countAssignedTasks(User $user): int;
 
     // Count the number of open tasks assigned to a specific user.
-    public function countOpenAssignedTasks(int $userId): int;
+    public function countOpenAssignedTasks(User $user): int;
 
 
      /**
