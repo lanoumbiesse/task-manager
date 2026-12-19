@@ -14,9 +14,8 @@ class EloquentUserRepository implements UserRepositoryInterface
     public function getAll(): Collection
     {
         // Retrieve all users ordered alphabetically.
-        return User::query()
-            ->orderBy('name')
-            ->get();
+        return User::orderBy('name')->get();
+
     }
 
        /**

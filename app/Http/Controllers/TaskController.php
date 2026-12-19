@@ -68,14 +68,8 @@ class TaskController extends Controller
    */
     public function show(Project $project, Task $task): View
    {
-        // Ensure that the task belongs to the specified project.
-        abort_unless($task->project_id === $project->id, 403);
-
-       // Ensure that only authorized users can view the task.
-       $this->authorize('view', $task);
-
        // Retrieve the task with its related data.
-       $task = $this->taskService->getTaskDetails($task);
+       $task = $this->taskService->getTaskDetails($project,$task);
 
        // Display the task details.
       return view('tasks.show', compact('project', 'task'));
@@ -86,14 +80,9 @@ class TaskController extends Controller
     */
     public function edit(Project $project, Task $task): View
     {
-        // Ensure that the task belongs to the specified project.
-        abort_unless($task->project_id === $project->id, 403);
-
-        // Ensure that only the project owner can edit the task.
-       $this->authorize('update', $task);
 
        // Retrieve the task with its related data.
-       $task = $this->taskService->getTaskDetails($task);
+       $task = $this->taskService->getTaskDetailsForEdit($project, $task);
 
        // Retrieve users and tags through the service layer.
        $users = $this->taskService->getAllUsers();
@@ -132,14 +121,10 @@ class TaskController extends Controller
    */
   public function destroy(Project $project, Task $task): RedirectResponse
 {
-    // Ensure that the task belongs to the specified project.
-    abort_unless($task->project_id === $project->id, 404);
 
-    // Ensure that only the project owner can delete the task.
-    $this->authorize('delete', $task);
 
     // Delete the task through the service layer.
-    $this->taskService->deleteTask($task);
+    $this->taskService->deleteTask($project, $task);
 
     // Redirect to the project details with a success message.
     return redirect()

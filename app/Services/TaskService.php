@@ -93,17 +93,46 @@ class TaskService
    /**
    * Retrieve a task with its related data.
    */
-   public function getTaskDetails(Task $task): Task
+   public function getTaskDetails(Project $project, Task $task): Task
   {
     // Delegate task retrieval to the repository.
+     // Ensure that the task belongs to the specified project.
+        abort_unless($task->project_id === $project->id, 403);
+
+       // Ensure that only authorized users can view the task.
+      if (!auth()->user()->can('view', $task)) {
+           abort(403);
+       }
+
+    return $this->taskRepository->getTaskDetails($task);
+  }
+
+     public function getTaskDetailsForEdit(Project $project, Task $task): Task
+  {
+    // Delegate task retrieval to the repository.
+     // Ensure that the task belongs to the specified project.
+        abort_unless($task->project_id === $project->id, 403);
+
+       // Ensure that only authorized users can view the task.
+      if (!auth()->user()->can('update', $task)) {
+           abort(403);
+       }
+
     return $this->taskRepository->getTaskDetails($task);
   }
 
   /**
   * Delete an existing task.
   */
-   public function deleteTask(Task $task): bool
+   public function deleteTask(Project $project, Task $task): bool
    {
+     // Ensure that the task belongs to the specified project.
+    abort_unless($task->project_id === $project->id, 403);
+
+    // Ensure that only the project owner can delete the task.
+    if (!auth()->user()->can('delete', $task)) {
+        abort(403);
+    }
     // Delegate task deletion to the repository.
     return $this->taskRepository->delete($task);
    }
