@@ -40,7 +40,7 @@ class TaskStoreRequest extends FormRequest
             'priority' => ['required', 'in:low,medium,high'],
 
             // Due date is optional.
-            'due_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date','after_or_equal:today'],
 
             // The assigned user must exist in the users table.
             'assigned_to' => ['nullable', 'exists:users,id'],
@@ -67,7 +67,7 @@ public function messages(): array
         'priority.in' => 'The selected task priority is invalid.',
 
         'due_date.date' => 'Please enter a valid due date.',
-
+        'due_date.after_or_equal'  => 'The due date cannot be earlier than today.',
         'assigned_to.exists' => 'The selected user does not exist.',
 
         'tags.array' => 'The selected tags are invalid.',

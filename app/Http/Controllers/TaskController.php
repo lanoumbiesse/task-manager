@@ -105,7 +105,6 @@ class TaskController extends Controller
 
         // Update the task through the service layer.
         $this->taskService->updateTask(
-            $project,
             $task,
             $request->validated()
         );
