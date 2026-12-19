@@ -141,8 +141,8 @@ class TaskService
  * @return LengthAwarePaginator
  */
 public function getAssignedTasks(
-    int $userId,
-     ?int $projectId = null,
+     int $userId,
+    ?int $projectId = null,
     ?string $status = null,
     ?string $priority = null,
     ?string $search = null,
@@ -182,4 +182,36 @@ public function getAssignedProjectIds(int $userId): Collection
        // Delegate the status update to the repository.
        return $this->taskRepository->updateStatus($task, $status);
     }
-}
+     // orchestration of the retrievment of the user assigned task per Projet
+
+    public function myTasks(array $filters):collection {
+
+    // Retrieve all project IDs containing tasks assigned to the user.
+    $projectIds = $this->getAssignedProjectIds(auth()->id());
+
+    // Initialize the collection of grouped tasks.
+    $groupedTasks = collect();
+     // Retrieve filtered and paginated tasks for each project.
+    foreach ($projectIds as $projectId) {
+
+        // Apply the same global filters to tasks in each project.
+        $tasks = $this->getAssignedTasks(
+            auth()->id(),
+            (int) $projectId,
+            $filters['status'] ?? null,
+            $filters['priority'] ?? null,
+            $filters['search'] ?? null,
+            10,
+            'page_' . $projectId
+        );
+
+        // Store the paginated tasks under their project ID.
+         $groupedTasks->put($projectId, $tasks);
+    }
+       return $groupedTasks;
+
+    }
+
+
+    }
+

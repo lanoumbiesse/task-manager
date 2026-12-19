@@ -95,11 +95,10 @@ public function getAssignedTasks(
     // Start the query with the required relationships.
     $query = Task::with(['project', 'tags'])
         ->where('assigned_to', $userId);
-
-    // Filter tasks by project when a project ID is provided.
+     // Filter tasks by projectid when projectid is provided.
     if ($projectId !== null) {
-    $query->where('project_id', $projectId);
-}
+        $query->where('project_id', $projectId );
+    }
     // Filter tasks by status when a status is provided.
     if ($status !== null) {
         $query->where('status', $status);

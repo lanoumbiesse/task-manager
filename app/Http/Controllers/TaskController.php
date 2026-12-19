@@ -153,29 +153,9 @@ public function myTasks(MyTasksFilterRequest $request): View
     // Retrieve the validated global filter values.
     $filters = $request->validated();
 
-    // Retrieve all project IDs containing tasks assigned to the user.
-    $projectIds = $this->taskService->getAssignedProjectIds(auth()->id());
+    // Delegate the task retrieval and grouping logic to the service.
+    $groupedTasks = $this->taskService->myTasks($filters);
 
-    // Initialize the collection of grouped tasks.
-    $groupedTasks = collect();
-
-    // Retrieve filtered and paginated tasks for each project.
-    foreach ($projectIds as $projectId) {
-
-        // Apply the same global filters to tasks in each project.
-        $tasks = $this->taskService->getAssignedTasks(
-            auth()->id(),
-            (int) $projectId,
-            $filters['status'] ?? null,
-            $filters['priority'] ?? null,
-            $filters['search'] ?? null,
-            10,
-            'page_' . $projectId
-        );
-
-        // Store the paginated tasks under their project ID.
-        $groupedTasks->put($projectId, $tasks);
-    }
 
     // Display the user's tasks grouped by project.
     return view('tasks.my-tasks', compact('groupedTasks'));
