@@ -101,11 +101,11 @@ class TaskController extends Controller
         Task $task
     ): RedirectResponse {
 
-         // Ensure that the task belongs to the specified project.
-         abort_unless($task->project_id === $project->id, 404);
+
 
         // Update the task through the service layer.
         $this->taskService->updateTask(
+            $project,
             $task,
             $request->validated()
         );

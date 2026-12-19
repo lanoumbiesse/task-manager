@@ -12,12 +12,11 @@ class ProjectTaskFilterRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Retrieve the project from route model binding.
-        $project = $this->route('project');
-
+        if ($this->user()-cannot('view',$this->route('project'))){
+            abort(403, 'You are not authorized to view this project.');
+        }
         // Check whether the authenticated user can view this project.
-        return $project instanceof Project
-            && $this->user()->can('view', $project);
+        return $this->user()->can('view', $this->route('project'));
     }
 
     /**

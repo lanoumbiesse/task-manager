@@ -11,6 +11,9 @@ class ProjectUpdateRequest extends FormRequest
     */
     public function authorize(): bool
    {
+    if ($this->user()->cannot('update', $this->route('project'))) {
+        abort(403, 'You are not authorized to update this project.');
+    }
       // Only the project owner can update the project.
       return $this->user()->can('update', $this->route('project'));
     }

@@ -11,6 +11,9 @@ class TaskStoreRequest extends FormRequest
      */
     public function authorize(): bool
 {
+    if ($this->user()->cannot('create', [Task::class, $this->route('project')])) {
+        abort(403, 'You are not authorized to create a task for this project.');
+    }
     // Only the project owner can create tasks.
     return $this->user()->can('create', [
         Task::class,

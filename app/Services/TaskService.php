@@ -63,6 +63,8 @@ class TaskService
     */
     public function updateTask(Task $task, array $data): bool
     {
+         // Ensure that the task belongs to the specified project.
+         abort_unless($task->project_id === $project->id, 404);
         // Extract tag IDs before updating the task.
         $tagIds = $data['tags'] ?? [];
 
@@ -97,7 +99,7 @@ class TaskService
   {
     // Delegate task retrieval to the repository.
      // Ensure that the task belongs to the specified project.
-        abort_unless($task->project_id === $project->id, 403);
+        abort_unless($task->project_id === $project->id, 404);
 
        // Ensure that only authorized users can view the task.
       if (!auth()->user()->can('view', $task)) {
@@ -111,9 +113,9 @@ class TaskService
   {
     // Delegate task retrieval to the repository.
      // Ensure that the task belongs to the specified project.
-        abort_unless($task->project_id === $project->id, 403);
+        abort_unless($task->project_id === $project->id, 404);
 
-       // Ensure that only authorized users can view the task.
+       // Ensure that only authorized users can update the task.
       if (!auth()->user()->can('update', $task)) {
            abort(403);
        }
