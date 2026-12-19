@@ -63,8 +63,7 @@ class TaskService
     */
     public function updateTask(Task $task, array $data): bool
     {
-         // Ensure that the task belongs to the specified project.
-         abort_unless($task->project_id === $project->id, 404);
+
         // Extract tag IDs before updating the task.
         $tagIds = $data['tags'] ?? [];
 
@@ -97,29 +96,23 @@ class TaskService
    */
    public function getTaskDetails(Project $project, Task $task): Task
   {
-    // Delegate task retrieval to the repository.
-     // Ensure that the task belongs to the specified project.
-        abort_unless($task->project_id === $project->id, 404);
 
        // Ensure that only authorized users can view the task.
       if (!auth()->user()->can('view', $task)) {
            abort(403);
        }
-
+     // Delegate task retrieval to the repository.
     return $this->taskRepository->getTaskDetails($task);
   }
 
      public function getTaskDetailsForEdit(Project $project, Task $task): Task
   {
-    // Delegate task retrieval to the repository.
-     // Ensure that the task belongs to the specified project.
-        abort_unless($task->project_id === $project->id, 404);
 
        // Ensure that only authorized users can update the task.
       if (!auth()->user()->can('update', $task)) {
            abort(403);
        }
-
+     // Delegate task retrieval to the repository.
     return $this->taskRepository->getTaskDetails($task);
   }
 
@@ -128,9 +121,6 @@ class TaskService
   */
    public function deleteTask(Project $project, Task $task): bool
    {
-     // Ensure that the task belongs to the specified project.
-    abort_unless($task->project_id === $project->id, 403);
-
     // Ensure that only the project owner can delete the task.
     if (!auth()->user()->can('delete', $task)) {
         abort(403);
