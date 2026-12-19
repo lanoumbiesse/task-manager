@@ -99,7 +99,7 @@ class TaskService
 
        // Ensure that only authorized users can view the task.
       if (!auth()->user()->can('view', $task)) {
-           abort(403);
+           abort(403 , 'You are not authorized to view this task');
        }
      // Delegate task retrieval to the repository.
     return $this->taskRepository->getTaskDetails($task);
@@ -110,7 +110,7 @@ class TaskService
 
        // Ensure that only authorized users can update the task.
       if (!auth()->user()->can('update', $task)) {
-           abort(403);
+           abort(403,'You are not authorized to update this task' );
        }
      // Delegate task retrieval to the repository.
     return $this->taskRepository->getTaskDetails($task);
@@ -123,7 +123,7 @@ class TaskService
    {
     // Ensure that only the project owner can delete the task.
     if (!auth()->user()->can('delete', $task)) {
-        abort(403);
+        abort(403,'You are not authorized to delete this task');
     }
     // Delegate task deletion to the repository.
     return $this->taskRepository->delete($task);

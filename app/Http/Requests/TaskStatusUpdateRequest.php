@@ -14,6 +14,7 @@ class TaskStatusUpdateRequest extends FormRequest
     {
         if ($this->user()->cannot('updateStatus', $this->route('task'))) {
             abort(403, 'You are not authorized to update the status of this task.');
+            return false;
         }
         // Only the project owner or the assigned user can update the task status.
         return $this->user()->can('updateStatus', $this->route('task'));

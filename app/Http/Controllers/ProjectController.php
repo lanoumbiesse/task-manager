@@ -107,7 +107,7 @@ class ProjectController extends Controller
    public function edit(Project $project): View
    {
       // Ensure that only the project owner can edit this project.
-      $this->authorize('update', $project);
+      $this->projectService->editProject($project);
 
       // Display the edit form with the selected project.
      return view('projects.edit', compact('project'));
@@ -139,8 +139,7 @@ class ProjectController extends Controller
     */
     public function destroy(Project $project): RedirectResponse
     {
-       // Ensure that only the project owner can delete this project.
-       $this->authorize('delete', $project);
+
 
        // Delete the project through the service layer.
        $this->projectService->deleteProject($project);

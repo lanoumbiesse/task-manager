@@ -91,6 +91,20 @@ class ProjectService
        return $this->projectRepository->create($data);
    }
 
+     /**
+   * Edit an existing project.
+   */
+   public function editProject(Project $project): bool
+  {
+       // Delegate the update operation to the repository.
+       if  (auth()->user()->cannot('update', $project)){
+           abort(403, 'You are not authorized to update this project');
+           return false;
+      }
+      else return true;
+
+  }
+
    /**
    * Update an existing project.
    */
@@ -105,6 +119,12 @@ class ProjectService
     */
    public function deleteProject(Project $project): bool
   {
+    // Ensure that only the project owner can delete this project.
+      if  (auth()->user()->cannot('delete', $project)){
+           abort(403, 'You are not authorized to delete this project');
+           return false;
+      }
+
     // Delegate the deletion operation to the repository.
      return $this->projectRepository->delete($project);
   }

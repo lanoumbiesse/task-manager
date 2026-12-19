@@ -14,6 +14,7 @@ class ProjectTaskFilterRequest extends FormRequest
     {
         if ($this->user()->cannot('view',$this->route('project'))){
             abort(403, 'You are not authorized to view this project.');
+            return false;
         }
         // Check whether the authenticated user can view this project.
         return $this->user()->can('view', $this->route('project'));
